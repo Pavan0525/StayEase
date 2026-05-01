@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Database Demo - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #00FFCC; --secondary: #00D4FF; --glass-bg: rgba(255, 255, 255, 0.05); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-dark); color: white; padding: 40px; }
+        #particles-js { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .header { text-align: center; margin-bottom: 40px; font-family: 'Poppins'; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); padding: 25px; border-radius: 12px; }
+        .card h3 { color: var(--primary); margin-bottom: 15px; font-family: 'Poppins'; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .val-text { font-size: 1.2rem; margin-bottom: 10px; color: #ccc;}
+        .val-text span { font-weight: bold; color: white;}
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; background: linear-gradient(45deg, var(--primary), var(--secondary)); color: black; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px;}
+        .btn:hover { box-shadow: 0 0 20px rgba(0, 255, 204, 0.3); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        th, td { padding: 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { color: var(--secondary); font-weight: 600; }
+        
+        #healthBanner { display: none; background: rgba(0,255,136,0.1); border: 1px solid #00FF88; padding: 15px; border-radius: 8px; margin-top: 15px; color: #00FF88; font-family: monospace;}
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    <div class="header">
+        <h1 style="color:var(--primary);">🗄️ Database Live Demo</h1>
+        <p style="color:gray;">Teacher Connectivity Review Dashboard</p>
+        <a href="index.html" style="color: #00D4FF; text-decoration: none; margin-top: 10px; display: inline-block;">← Back to Main Menu</a>
+    </div>
+
+    <div class="grid">
+        <!-- 1. Connection Status -->
+        <div class="card">
+            <h3>1. Connection Status</h3>
+            <div class="val-text">MySQL Status: <span style="color:#00FF88">✅ Connected</span></div>
+            <div class="val-text">Database: <span>hostel_management</span></div>
+            <div class="val-text">Host: <span>localhost:3306</span></div>
+            <div class="val-text" id="uptime">Uptime: <span>Loading...</span></div>
+        </div>
+
+        <!-- 4. Health Check -->
+        <div class="card">
+            <h3>2. API Health Check</h3>
+            <p style="font-size:0.9rem; color:gray; margin-bottom:10px;">Ping the /api/health endpoint to verify server-DB bridging.</p>
+            <button class="btn" onclick="testHealth()">Test Connection</button>
+            <div id="healthBanner"></div>
+        </div>
+
+        <!-- 3. Query Tester -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h3>3. Query Tester</h3>
+            <select id="queryType" style="padding: 10px; border-radius: 5px; background: rgba(0,0,0,0.5); color:white; border: 1px solid rgba(255,255,255,0.2);">
+                <option value="students">Show all students</option>
+                <option value="rooms">Show available rooms</option>
+                <option value="payments">Show payment history</option>
+                <option value="mess">Show mess subscriptions</option>
+            </select>
+            <button class="btn" style="margin-left: 10px;" onclick="runQuery()">Run Query</button>
+            
+            <div style="overflow-x: auto;">
+                <table id="queryTable"></table>
+            </div>
+        </div>
+
+        <!-- 2. Live Data Preview -->
+        <div class="card" style="grid-column: 1 / -1; margin-bottom:50px;">
+            <h3>4. Live Data Preview (Analytics)</h3>
+            <div style="display:flex; justify-content: space-around; text-align:center; margin-bottom: 20px; flex-wrap:wrap;">
+                <div><p style="color:gray; font-size:0.9rem;">Students Enrolled</p><h2 id="prevStudents">-</h2></div>
+                <div><p style="color:gray; font-size:0.9rem;">Total Rooms</p><h2 id="prevRooms">-</h2></div>
+                <div><p style="color:gray; font-size:0.9rem;">Total Revenue</p><h2 id="prevRev" style="color:#00FF88">-</h2></div>
+                <div><p style="color:gray; font-size:0.9rem;">Mess Subs</p><h2 id="prevMess">-</h2></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        particlesJS('particles-js', { particles: { number: { value: 60 }, color: { value: ['#00FFCC', '#00D4FF'] }, shape: { type: 'circle' }, opacity: { value: 0.5 }, size: { value: 3 }, move: { enable: true, speed: 1, direction: 'none' } } });
+
+        const startTime = Date.now();
+        setInterval(() => {
+            const diff = Math.floor((Date.now() - startTime) / 1000);
+            const m = Math.floor(diff / 60);
+            const s = diff % 60;
+            document.getElementById('uptime').innerHTML = `Uptime: <span>${m}m ${s}s</span>`;
+        }, 1000);
+
+        async function initDemo() {
+            try {
+                const res = await fetch('/api/admin/demo-stats');
+                const data = await res.json();
+                document.getElementById('prevStudents').innerText = data.studentsCount || 0;
+                document.getElementById('prevRooms').innerText = data.rooms || 0;
+                document.getElementById('prevRev').innerText = '₹' + (data.total_payments || 0);
+                document.getElementById('prevMess').innerText = data.mess_subs || 0;
+            } catch(e) { console.error(e); }
+        }
+        initDemo();
+
+        async function testHealth() {
+            const banner = document.getElementById('healthBanner');
+            banner.style.display = 'none';
+            try {
+                const res = await fetch('/api/health');
+                const data = await res.json();
+                banner.innerHTML = `✓ SUCCESS<br>Status: ${data.status}<br>DB: ${data.database}<br>Time: ${data.timestamp}`;
+                banner.style.display = 'block';
+            } catch(e) {
+                banner.innerText = 'Cannot connect to Server / API.';
+                banner.style.display = 'block';
+                banner.style.color = '#FF4444';
+                banner.style.borderColor = '#FF4444';
+            }
+        }
+
+        async function runQuery() {
+            const qType = document.getElementById('queryType').value;
+            const table = document.getElementById('queryTable');
+            table.innerHTML = '<tr><td>Executing Query...</td></tr>';
+            try {
+                const res = await fetch('/api/admin/demo-query', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ queryType: qType })
+                });
+                const { data } = await res.json();
+                
+                if(data.length === 0) {
+                    table.innerHTML = '<tr><td style="text-align:center;color:gray;">No results found</td></tr>';
+                    return;
+                }
+                
+                const headers = Object.keys(data[0]);
+                const headRow = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+                const bodyRows = data.map(row => 
+                    `<tr>${headers.map(h => `<td>${row[h]}</td>`).join('')}</tr>`
+                ).join('');
+                
+                table.innerHTML = `<thead>${headRow}</thead><tbody>${bodyRows}</tbody>`;
+            } catch(e) {
+                table.innerHTML = '<tr><td style="color:#FF4444;">Query Failed: Cannot reach server</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>

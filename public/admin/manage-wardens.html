@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Wardens - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #FF4444; --glass-bg: rgba(255, 255, 255, 0.05); }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: white; display: flex; height: 100vh; overflow: hidden; margin:0;}
+        .sidebar { width: 260px; background: var(--glass-bg); padding: 20px; border-right: 1px solid rgba(255,255,255,0.1); display:flex; flex-direction:column; }
+        .sidebar h2 { color: var(--primary); font-family: 'Montserrat'; font-weight: 800; margin-bottom: 30px; text-align: center; }
+        .nav-link { display: block; padding: 12px; color: #ccc; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,68,68,0.1); color: var(--primary); }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--glass-bg); border-radius: 10px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { background: rgba(255,255,255,0.05); color: var(--primary); }
+        .btn-add { display: inline-block; padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; text-decoration: none; margin-bottom: 20px; }
+        .btn-delete { padding: 5px 10px; border: none; border-radius: 5px; cursor: pointer; background: var(--primary); font-weight: bold; color: white; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #aaa; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 5px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #1a1e2d; padding: 30px; border-radius: 12px; width: 400px; border: 1px solid rgba(255,255,255,0.1); }
+        .modal.active { display: flex; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>StayEase</h2>
+        <a href="admin-dashboard.html" class="nav-link">Overview</a>
+        <a href="manage-students.html" class="nav-link">Students</a>
+        <a href="manage-rooms.html" class="nav-link">Rooms</a>
+        <a href="manage-payments.html" class="nav-link">Payments</a>
+        <a href="manage-notices.html" class="nav-link">Notices</a>
+        <a href="manage-instructions.html" class="nav-link">Instructions</a>
+        <a href="manage-complaints.html" class="nav-link">Complaints</a>
+        <a href="manage-wardens.html" class="nav-link active">Wardens</a>
+        <a href="../db-demo.html" class="nav-link" style="color: #00FF88;">🖥️ Show DB Demo</a>
+        <a href="#" class="nav-link" onclick="localStorage.clear(); window.location.href='admin-login.html'" style="margin-top:auto; color: #FF4444">Logout</a>
+    </div>
+    <div class="main">
+        <h1 style="font-family: 'Montserrat'; font-weight: 800; margin-bottom: 10px;">Warden Management</h1>
+        <p style="color:gray; margin-bottom: 20px;">Displays all wardens assigned to hostels.</p>
+        
+        <button class="btn-add" onclick="document.getElementById('addModal').classList.add('active')">+ Add Warden</button>
+
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Gender</th><th>Experience</th><th>Hostel</th><th>Action</th></tr></thead>
+            <tbody id="wardenTable"><tr><td colspan="7">Loading...</td></tr></tbody>
+        </table>
+    </div>
+
+    <!-- Add Modal -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">Add New Warden</h2>
+            <form id="addForm" onsubmit="addWarden(event)">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="wName" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="wPhone">
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="wGender">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Experience (Years)</label>
+                    <input type="number" id="wExp">
+                </div>
+                <div class="form-group">
+                    <label>Hostel ID (Optional)</label>
+                    <input type="number" id="wHostel">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 25px;">
+                    <button type="submit" class="btn-add" style="margin-bottom: 0; flex: 1;">Save Warden</button>
+                    <button type="button" class="btn-add" style="margin-bottom: 0; flex: 1; background: #666;" onclick="document.getElementById('addModal').classList.remove('active')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if(!token) window.location.href = 'admin-login.html';
+
+        async function loadUI() {
+            try {
+                const res = await fetch('/api/admin/wardens', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                document.getElementById('wardenTable').innerHTML = data.map(w => 
+                    `<tr>
+                        <td>${w.Warden_ID}</td>
+                        <td>${w.Name}</td>
+                        <td>${w.Phone || 'N/A'}</td>
+                        <td>${w.Gender || 'N/A'}</td>
+                        <td>${w.Experience ? w.Experience + ' Years' : 'N/A'}</td>
+                        <td>${w.Hostel_Name || (w.Hostel_ID ? 'Hostel ID: ' + w.Hostel_ID : 'Not Assigned')}</td>
+                        <td><button class="btn-delete" onclick="deleteWarden(${w.Warden_ID})">Delete</button></td>
+                    </tr>`
+                ).join('') || '<tr><td colspan="7" style="text-align:center;color:gray;">No wardens found</td></tr>';
+            } catch(e) {
+                console.error(e);
+            }
+        }
+        
+        async function addWarden(e) {
+            e.preventDefault();
+            const payload = {
+                Name: document.getElementById('wName').value,
+                Phone: document.getElementById('wPhone').value,
+                Gender: document.getElementById('wGender').value,
+                Experience: document.getElementById('wExp').value || null,
+                Hostel_ID: document.getElementById('wHostel').value || null
+            };
+
+            const res = await fetch('/api/admin/wardens', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if(res.ok) {
+                document.getElementById('addModal').classList.remove('active');
+                document.getElementById('addForm').reset();
+                loadUI();
+            } else {
+                alert('Error adding warden');
+            }
+        }
+
+        async function deleteWarden(id) {
+            if(!confirm('Are you sure you want to delete this warden?')) return;
+            const res = await fetch(`/api/admin/wardens/${id}`, {
+                method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if(res.ok) {
+                loadUI();
+            } else { alert('Error deleting warden'); }
+        }
+
+        loadUI();
+    </script>
+</body>
+</html>

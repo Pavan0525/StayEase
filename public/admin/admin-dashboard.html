@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #FF4444; --secondary: #00D4FF; --glass-bg: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: white; display: flex; height: 100vh; overflow: hidden; margin:0;}
+        .sidebar { width: 260px; background: var(--glass-bg); padding: 20px; border-right: 1px solid var(--border-color); display:flex; flex-direction:column; }
+        .sidebar h2 { color: var(--primary); font-family: 'Montserrat'; font-weight: 800; margin-bottom: 30px; text-align: center; }
+        .nav-link { display: block; padding: 12px; color: #ccc; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,68,68,0.1); color: var(--primary); }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px;}
+        .card { background: var(--glass-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center; }
+        .card h4 { color: #aaa; margin-bottom: 10px; }
+        .card .val { font-size: 2rem; color: var(--secondary); font-family: 'Montserrat'; font-weight: 800; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--glass-bg); border-radius: 10px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: rgba(255,255,255,0.05); color: var(--primary); }
+        .btn { padding: 8px 15px; border-radius: 5px; border: none; cursor: pointer; color: white; margin-right: 5px;}
+        .btn-approve { background: #00FF88; color: black; }
+        .btn-reject { background: #FF4444; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>StayEase</h2>
+        <a href="#" class="nav-link active">Overview</a>
+        <a href="manage-students.html" class="nav-link">Students</a>
+        <a href="manage-rooms.html" class="nav-link">Rooms</a>
+        <a href="manage-payments.html" class="nav-link">Payments</a>
+        <a href="manage-notices.html" class="nav-link">Notices</a>
+        <a href="manage-instructions.html" class="nav-link">Instructions</a>
+        <a href="manage-complaints.html" class="nav-link">Complaints</a>
+        <a href="manage-wardens.html" class="nav-link">Wardens</a>
+        <a href="../db-demo.html" class="nav-link" style="color: #00FF88;">🖥️ Show DB Demo</a>
+        <a href="#" class="nav-link" id="logoutBtn" style="margin-top:auto; color: #FF4444">Logout</a>
+    </div>
+    <div class="main">
+        <h1 style="font-family: 'Montserrat'; font-weight: 800; margin-bottom: 30px;">Dashboard Overview</h1>
+        
+        <div class="grid">
+            <div class="card"><h4>Total Students</h4><div class="val" id="totalStudents">0</div></div>
+            <div class="card"><h4>Total Rooms</h4><div class="val" id="totalRooms">0</div></div>
+            <div class="card"><h4>Occupied Rooms</h4><div class="val" id="occupiedRooms">0</div></div>
+            <div class="card"><h4>Pending Bookings</h4><div class="val" id="pendingBookings">0</div></div>
+            <div class="card"><h4>Open Complaints</h4><div class="val" id="openComplaints" style="color: #FFB833;">0</div></div>
+            <a href="manage-wardens.html" style="text-decoration: none;">
+                <div class="card" style="cursor: pointer;">
+                    <h4 style="color: var(--primary);">Warden Management</h4>
+                    <div class="val" style="font-size: 2.5rem; margin-top: 5px;">🛡️</div>
+                </div>
+            </a>
+        </div>
+
+        <h2 style="font-family: 'Montserrat'; font-weight: 800; margin-bottom: 15px;">Pending Hostel Bookings</h2>
+        <table>
+            <thead><tr><th>Student</th><th>Hostel</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="bookingsTable"><tr><td colspan="4">Loading...</td></tr></tbody>
+        </table>
+    </div>
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if(!token) window.location.href = 'admin-login.html';
+
+        document.getElementById('logoutBtn').onclick = () => { localStorage.clear(); window.location.href='admin-login.html'; }
+
+        async function loadUI() {
+            const headers = { 'Authorization': `Bearer ${token}` };
+            try {
+                const statRes = await fetch('/api/admin/stats', { headers });
+                if(statRes.ok) {
+                    const stats = await statRes.json();
+                    document.getElementById('totalStudents').innerText = stats.students;
+                    document.getElementById('totalRooms').innerText = stats.rooms;
+                    document.getElementById('occupiedRooms').innerText = stats.occupied;
+                    document.getElementById('pendingBookings').innerText = stats.pending;
+                    document.getElementById('openComplaints').innerText = stats.complaints;
+                }
+
+                const bookRes = await fetch('/api/admin/bookings', { headers });
+                if(bookRes.ok) {
+                    const bookings = await bookRes.json();
+                    document.getElementById('bookingsTable').innerHTML = bookings.map(b => 
+                        `<tr>
+                            <td>${b.StudentName}</td>
+                            <td>${b.Hostel_Name} (Room ID ${b.Room_ID})</td>
+                            <td>${new Date(b.Request_Date).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-approve" onclick="action(${b.Request_ID}, 'approve')">Approve</button>
+                                <button class="btn btn-reject" onclick="action(${b.Request_ID}, 'reject')">Reject</button>
+                            </td>
+                        </tr>`
+                    ).join('') || '<tr><td colspan="4" style="text-align:center; color:gray;">No pending requests</td></tr>';
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function action(id, type) {
+            await fetch(`/api/admin/bookings/${type}/${id}`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}` } });
+            loadUI();
+        }
+
+        loadUI();
+    </script>
+</body>
+</html>

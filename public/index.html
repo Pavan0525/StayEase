@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StayEase - Smart Hostel Management System. Streamline accommodation, room allocation, and mess management.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com https://images.unsplash.com;">
+    <title>StayEase | Smart Student Living</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/countup.js/2.8.0/countUp.umd.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0A0F1E;
+            --primary: #00D4FF;
+            --secondary: #7B2FBE;
+            --accent: #00FFCC;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --neon-glow: 0 0 30px rgba(0, 212, 255, 0.4);
+            --text-light: #F3F4F6;
+            --text-muted: #9CA3AF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            box-shadow: var(--neon-glow);
+        }
+
+        /* Particles Background */
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: var(--neon-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 40px rgba(123, 47, 190, 0.6);
+        }
+
+        .btn-glass {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--text-light);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-glass::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn-glass:hover::before {
+            opacity: 0.1;
+        }
+        
+        .btn-glass:hover {
+            box-shadow: var(--neon-glow);
+        }
+
+        .btn-admin {
+            background: linear-gradient(45deg, #FF1E56, #FF99AB);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 0 20px rgba(255, 30, 86, 0.4);
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(255, 30, 86, 0.6);
+            background: linear-gradient(45deg, #FF1E56, #FF758C);
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 15, 30, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .greeting {
+            color: var(--accent);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Sections General */
+        section {
+            padding: 100px 5%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 15px;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 80px;
+            overflow: hidden;
+            background: radial-gradient(circle at center, rgba(123,47,190,0.1) 0%, transparent 60%);
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+        }
+
+        .hero-3d-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+            height: 100%;
+        }
+
+        .hero-card-stack {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            transform-style: preserve-3d;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .hero-mini-card {
+            position: absolute;
+            width: 100%;
+            height: 120px;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.5s ease;
+        }
+
+        .hmc-1 { top: 0; transform: translateZ(60px) rotateX(10deg); border-left: 4px solid var(--primary); }
+        .hmc-2 { top: 140px; transform: translateZ(30px) rotateX(5deg); border-left: 4px solid var(--secondary); }
+        .hmc-3 { top: 280px; transform: translateZ(0px); border-left: 4px solid var(--accent); }
+
+        .hero-card-stack:hover .hmc-1 { transform: translateZ(80px) rotateX(0deg) translateY(-10px); }
+        .hero-card-stack:hover .hmc-2 { transform: translateZ(50px) rotateX(0deg); }
+        .hero-card-stack:hover .hmc-3 { transform: translateZ(20px) rotateX(0deg) translateY(10px); }
+
+        .card-icon {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .card-text h4 { font-size: 1rem; margin-bottom: 4px; }
+        .card-text p { font-size: 0.8rem; color: var(--text-muted); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotateX(5deg) rotateY(-5deg); }
+            50% { transform: translateY(-20px) rotateX(-5deg) rotateY(5deg); }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.7;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator::after {
+            content: '↓';
+            font-size: 1.5rem;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-15px) translateX(-50%); }
+            60% { transform: translateY(-7px) translateX(-50%); }
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .feature-card {
+            padding: 30px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transform-style: preserve-3d;
+        }
+
+        .feature-icon-wrapper {
+            width: 60px; height: 60px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(123,47,190,0.2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            transform: translateZ(30px);
+        }
+
+        .feature-card h3 { transform: translateZ(20px); font-size: 1.25rem; }
+        .feature-card p { transform: translateZ(10px); color: var(--text-muted); line-height: 1.5; font-size: 0.95rem; }
+
+        /* How It Works Section */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-top: 50px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 40px; left: 0;
+            width: 100%; height: 2px;
+            background: var(--glass-border);
+            z-index: 0;
+        }
+
+        .timeline-progress {
+            position: absolute;
+            top: 40px; left: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            width: 0%;
+            z-index: 1;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            width: 200px;
+            text-align: center;
+        }
+
+        .step-number {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: var(--bg-dark);
+            border: 2px solid var(--primary);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            box-shadow: 0 0 15px rgba(0,212,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* Stats Section */
+        .stats-container {
+            background: linear-gradient(135deg, rgba(10,15,30,0.9), rgba(123,47,190,0.1));
+            border-radius: 24px;
+            padding: 60px 40px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+        }
+
+        .stat-item h2 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            color: white;
+        }
+
+        .stat-item p {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        /* Database Tables */
+        .db-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .db-card {
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .db-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .db-card h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .column-list {
+            list-style: none;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            opacity: 0.8;
+        }
+
+        .column-list li { margin-bottom: 5px; }
+
+        .db-hover-info {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(123,47,190,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 2;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .db-card:hover .db-hover-info { opacity: 1; }
+
+        /* Team Section */
+        .team-grid {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        .team-card {
+            width: 300px;
+            height: 400px;
+            perspective: 1000px;
+        }
+
+        .team-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .team-card:hover .team-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .team-front, .team-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .team-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(123,47,190,0.1));
+            border: 1px solid var(--primary);
+        }
+
+        .avatar {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            margin-bottom: 20px;
+            padding: 4px;
+        }
+
+        .avatar-inner {
+            width: 100%; height: 100%;
+            background-color: var(--bg-dark);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; color: white;
+        }
+
+        .team-role { color: var(--accent); font-size: 0.9rem; margin-top: 5px; font-weight: 500;}
+        
+        .team-back h4 { margin-bottom: 15px; color: var(--primary); }
+        .team-back p { margin-bottom: 10px; font-size: 0.9rem; color: var(--text-light); }
+
+        /* Footer */
+        footer {
+            background: rgba(0,0,0,0.5);
+            padding: 60px 5% 30px;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h4 { margin-bottom: 20px; color: white; }
+        .footer-col p { color: var(--text-muted); line-height: 1.6; font-size: 0.9rem; margin-bottom: 10px;}
+        
+        .social-links { display: flex; gap: 15px; margin-top: 20px; }
+        .social-icon {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; color: white;
+            transition: all 0.3s ease;
+        }
+        .social-icon:hover { background: var(--primary); box-shadow: var(--neon-glow); transform: translateY(-3px);}
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .stats-container { grid-template-columns: repeat(2, 1fr); padding: 40px 20px;}
+            .db-grid { grid-template-columns: repeat(2, 1fr); }
+            .hero-title { font-size: 3rem; }
+            .timeline { flex-direction: column; align-items: flex-start; margin-left: 20px; margin-top: 20px; }
+            .timeline::before { left: 40px; top: 0; width: 2px; height: 100%; }
+            .timeline-progress { left: 40px; top: 0; width: 2px; height: 0%; }
+            .step { width: 100%; display: flex; align-items: center; text-align: left; margin-bottom: 30px; gap: 20px;}
+            .step-number { margin: 0; z-index: 2;}
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed; top: 80px; left: 0; right: 0;
+                background: rgba(10, 15, 30, 0.95);
+                backdrop-filter: blur(20px);
+                flex-direction: column; padding: 30px; gap: 20px;
+                transform: translateY(-150%);
+                transition: transform 0.3s ease;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            .nav-links.active { transform: translateY(0); }
+            .mobile-menu-btn { display: block; }
+            
+            .hero { flex-direction: column-reverse; padding-top: 120px; text-align: center; }
+            .hero-btns { justify-content: center; }
+            .hero-3d-wrapper { margin-bottom: 40px; height: auto;}
+            .hero-card-stack { width: 250px; height: 350px; }
+            
+            .features-grid, .db-grid, .footer-content { grid-template-columns: 1fr; }
+            .team-grid { flex-direction: column; align-items: center; }
+            .greeting { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+
+    <nav class="navbar" id="navbar">
+        <a href="#" class="nav-brand">
+            <span style="color: var(--primary);">✦</span> StayEase
+        </a>
+        <div class="greeting" id="greeting"></div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home" class="nav-link">Home</a></li>
+            <li><a href="#features" class="nav-link">Features</a></li>
+            <li><a href="#how" class="nav-link">How It Works</a></li>
+            <li><a href="#stats" class="nav-link">Stats</a></li>
+            <li><a href="#team" class="nav-link">Team</a></li>
+            <li><a href="admin/admin-login.html" class="btn-admin">Admin</a></li>
+            <li><a href="login.html" class="btn btn-primary" style="padding: 8px 20px;">Student Login</a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title"><span class="gradient-text">StayEase:</span> Smart Hostel System</h1>
+            <p class="hero-subtitle">Streamline student accommodation, room allocation, payments and mess management with our intelligent database-driven platform.</p>
+            <div class="hero-btns">
+                <a href="register.html" class="btn btn-primary">Get Started</a>
+                <a href="login.html" class="btn btn-glass">Student Login</a>
+            </div>
+        </div>
+        <div class="hero-3d-wrapper">
+            <div class="hero-card-stack" id="heroStack">
+                <div class="hero-mini-card hmc-1">
+                    <div class="card-icon">🏠</div>
+                    <div class="card-text"><h4>Room Allocation</h4><p>Live Capacity Tracking</p></div>
+                </div>
+                <div class="hero-mini-card hmc-2">
+                    <div class="card-icon">💳</div>
+                    <div class="card-text"><h4>Payment Status</h4><p>Secure Fee Management</p></div>
+                </div>
+                <div class="hero-mini-card hmc-3">
+                    <div class="card-icon">🍽️</div>
+                    <div class="card-text"><h4>Mess Subscription</h4><p>Dietary Preferences</p></div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">Scroll</div>
+    </section>
+
+    <section id="features">
+        <div class="section-header gsap-fade-up">
+            <h2 class="section-title gradient-text">Core Features</h2>
+            <p style="color: var(--text-muted);">Database-driven modules for complete hostel administration</p>
+        </div>
+        <div class="features-grid">
+            <!-- Rendered by JS VanillaTilt -->
+            <div class="feature-card glass-card tilt-card">
+                <div class="feature-icon-wrapper">🏠</div>
+                <h3>Room Management</h3>
+                <p>Efficiently allocate and track room assignments, capacity, floor details and occupancy status across all hostel blocks.</p>
+            </div>
+            <div class="feature-card glass-card tilt-card">
+                <div class="feature-icon-wrapper">👨🎓</div>
+                <h3>Student Management</h3>
+                <p>Maintain complete student profiles including personal details, year of study, contact information and accommodation history.</p>
+            </div>
+            <div class="feature-card glass-card tilt-card">
+                <div class="feature-icon-wrapper">💳</div>
+                <h3>Payment Tracking</h3>
+                <p>Track hostel fee payments, monitor pending dues, generate payment reports and manage multiple payment modes seamlessly.</p>
+            </div>
+            <div class="feature-card glass-card tilt-card">
+                <div class="feature-icon-wrapper">🍽️</div>
+                <h3>Mess Management</h3>
+                <p>Manage veg and non-veg mess subscriptions, monthly fees, meal timings and student enrollment to mess facilities.</p>
+            </div>
+            <div class="feature-card glass-card tilt-card">
+                <div class="feature-icon-wrapper">📋</div>
+                <h3>Complaint System</h3>
+                <p>Students can raise complaints about electricity, water, cleanliness and security. Track and resolve issues efficiently.</p>
+            </div>
+            <div class="feature-card glass-card tilt-card">
+                <div class="feature-icon-wrapper">👮</div>
+                <h3>Warden Administration</h3>
+                <p>Assign wardens to hostels, track their experience and manage hostel administration with role-based access control.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="how">
+        <div class="section-header gsap-fade-up">
+            <h2 class="section-title gradient-text">How It Works</h2>
+            <p style="color: var(--text-muted);">Four simple steps to manage your hostel</p>
+        </div>
+        <div class="timeline" id="timeline">
+            <div class="timeline-progress" id="timelineProgress"></div>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <h4>Student Registration</h4>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 10px;">Register student details in the system</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h4>Room Allocation</h4>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 10px;">Assign rooms based on availability</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h4>Mess Subscription</h4>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 10px;">Subscribe to prefered mess facility</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h4>Payment & Tracking</h4>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 10px;">Manage fees, complaints and reports</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="stats">
+        <div class="stats-container glass-card" id="statsContainer">
+            <div class="stat-item">
+                <h2><span id="countRooms">0</span>+</h2>
+                <p>🏠 Rooms Managed</p>
+            </div>
+            <div class="stat-item">
+                <h2><span id="countStudents">0</span>+</h2>
+                <p>👨🎓 Students Enrolled</p>
+            </div>
+            <div class="stat-item">
+                <h2><span id="countPayments">0</span>%</h2>
+                <p>💳 Payment Success</p>
+            </div>
+            <div class="stat-item">
+                <h2><span id="countMess">0</span></h2>
+                <p>🍽️ Mess Facilities</p>
+            </div>
+        </div>
+    </section>
+
+
+
+    <section id="team">
+        <div class="section-header gsap-fade-up">
+            <h2 class="section-title gradient-text">Development Team</h2>
+            <p style="color: var(--text-muted);">Database Management Systems Project</p>
+        </div>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-card-inner">
+                    <div class="team-front glass-card">
+                        <div class="avatar"><div class="avatar-inner">👨‍💻</div></div>
+                        <h3>SHIVA DARNISH</h3>
+                        <p class="team-role">Database Developer</p>
+                    </div>
+                    <div class="team-back">
+                        <h4>SHIVA DARNISH</h4>
+                        <p><strong>Reg:</strong> RA2411003011498</p>
+                        <p><strong>Dept:</strong> CSE</p>
+                        <p><strong>University:</strong> SRM IST</p>
+                    </div>
+                </div>
+            </div>
+            <div class="team-card">
+                <div class="team-card-inner">
+                    <div class="team-front glass-card">
+                        <div class="avatar"><div class="avatar-inner">💻</div></div>
+                        <h3>PAVAN KUMAR S</h3>
+                        <p class="team-role">Full Stack Developer</p>
+                    </div>
+                    <div class="team-back">
+                        <h4>PAVAN KUMAR S</h4>
+                        <p><strong>Reg:</strong> RA2411003011500</p>
+                        <p><strong>Dept:</strong> CSE</p>
+                        <p><strong>University:</strong> SRM IST</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-col">
+                <a href="#" class="nav-brand" style="margin-bottom:20px;">
+                    <span style="color: var(--primary);">✦</span> StayEase
+                </a>
+                <p>An intelligent web solution for seamless hostel administration, combining modern aesthetics with robust database architecture.</p>
+                <div class="social-links">
+                    <a href="#" class="social-icon">🐙</a>
+                    <a href="#" class="social-icon">🔗</a>
+                    <a href="#" class="social-icon">✉️</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>University Info</h4>
+                <p>SRM Institute of Science and Technology</p>
+                <p>College of Engineering and Technology</p>
+                <p>Kattankulathur - 603 203</p>
+            </div>
+            <div class="footer-col">
+                <h4>Course Details</h4>
+                <p><strong>Course:</strong> 21CSC205P</p>
+                <p>Database Management Systems</p>
+                <p><strong>Department:</strong> Department of Computer Science Engineering</p>
+                <p>School of Computing</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 StayEase Team. Built for SRM IST Academic Project.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Set dynamic greeting
+        function setGreeting() {
+            const hour = new Date().getHours();
+            let greet = 'Good Evening';
+            if(hour < 12) greet = 'Good Morning';
+            else if(hour < 18) greet = 'Good Afternoon';
+            const greetEl = document.getElementById('greeting');
+            greetEl.innerText = `${greet}, Welcome to StayEase!`;
+            if(window.innerWidth > 768) greetEl.style.display = 'block';
+        }
+        setGreeting();
+
+        // Particles.js configuration
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 50, density: { enable: true, value_area: 800 } },
+                color: { value: ['#00D4FF', '#7B2FBE', '#00FFCC'] },
+                shape: { type: 'circle' },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: { enable: true, distance: 150, color: '#ffffff', opacity: 0.1, width: 1 },
+                move: { enable: true, speed: 1, direction: 'top', random: true, out_mode: 'out' }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' } },
+                modes: { repulse: { distance: 100, duration: 0.4 } }
+            }
+        });
+
+        // Initialize libraries
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Vanilla Tilt
+        VanillaTilt.init(document.querySelectorAll('.tilt-card'), {
+            max: 15,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.2
+        });
+
+        // Mobile Menu
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        mobileMenuBtn.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            if(window.scrollY > 50) {
+                document.getElementById('navbar').classList.add('scrolled');
+            } else {
+                document.getElementById('navbar').classList.remove('scrolled');
+            }
+        });
+
+        // GSAP Animations
+        // Scroll fade up for sections
+        gsap.utils.toArray('.gsap-fade-up').forEach(element => {
+            gsap.from(element, {
+                scrollTrigger: { trigger: element, start: 'top 80%' },
+                y: 50, opacity: 0, duration: 1, ease: 'power3.out'
+            });
+        });
+
+        // Hero 3D Card Stack movement with mouse
+        document.addEventListener('mousemove', (e) => {
+            const stack = document.getElementById('heroStack');
+            if(window.innerWidth > 768 && stack) {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+                stack.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            }
+        });
+
+        // Timeline drawing
+        const tlProgress = document.getElementById('timelineProgress');
+        if(tlProgress) {
+            ScrollTrigger.create({
+                trigger: '#timeline',
+                start: window.innerWidth > 1024 ? 'top 60%' : 'top 80%',
+                end: window.innerWidth > 1024 ? 'bottom 80%' : 'bottom 20%',
+                scrub: 1,
+                onUpdate: self => {
+                    if(window.innerWidth > 1024) {
+                        tlProgress.style.width = `${self.progress * 100}%`;
+                        tlProgress.style.height = '2px';
+                    } else {
+                        tlProgress.style.height = `${self.progress * 100}%`;
+                        tlProgress.style.width = '2px';
+                    }
+                }
+            });
+        }
+
+        // CountUp logic
+        let countUpExecuted = false;
+        ScrollTrigger.create({
+            trigger: '#statsContainer',
+            start: 'top 75%',
+            onEnter: async () => {
+                if(!countUpExecuted && window.countUp) {
+                    const { CountUp } = window.countUp;
+                    try {
+                        const res = await fetch('/api/public/stats');
+                        const stats = await res.json();
+                        
+                        new CountUp('countRooms', stats.rooms || 0, { duration: 2.5 }).start();
+                        new CountUp('countStudents', stats.students || 0, { duration: 2.5 }).start();
+                        new CountUp('countPayments', stats.successRate || 0, { duration: 2.5 }).start();
+                        new CountUp('countMess', stats.messCount || 0, { duration: 2.5 }).start();
+                    } catch(e) {
+                        console.error('Failed to fetch stats', e);
+                        // Fallback
+                        new CountUp('countRooms', 12, { duration: 1 }).start();
+                        new CountUp('countStudents', 1, { duration: 1 }).start();
+                        new CountUp('countPayments', 100, { duration: 1 }).start();
+                        new CountUp('countMess', 2, { duration: 1 }).start();
+                    }
+                    countUpExecuted = true;
+                }
+            }
+        });
+
+
+    </script>
+</body>
+</html>

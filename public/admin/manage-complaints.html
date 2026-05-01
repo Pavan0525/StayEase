@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Complaints - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #FF4444; --secondary: #00D4FF; --glass-bg: rgba(255, 255, 255, 0.05); --border-color: rgba(255, 255, 255, 0.1); }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: white; display: flex; height: 100vh; overflow: hidden; margin:0;}
+        .sidebar { width: 260px; background: var(--glass-bg); padding: 20px; border-right: 1px solid var(--border-color); display:flex; flex-direction:column; }
+        .sidebar h2 { color: var(--primary); font-family: 'Montserrat'; font-weight: 800; margin-bottom: 30px; text-align: center; }
+        .nav-link { display: block; padding: 12px; color: #ccc; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,68,68,0.1); color: var(--primary); }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        .card { background: var(--glass-bg); padding: 25px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+        .card-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; }
+        .status-badge { padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .status-open { background: #FFB800; color: black; }
+        .status-in-progress { background: #00D4FF; color: black; }
+        .status-resolved { background: #00FF88; color: black; }
+        .remark-area { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; margin-top: 15px; margin-bottom: 10px; font-family: inherit; }
+        .actions { display: flex; gap: 10px; align-items: center; }
+        select { background: rgba(0,0,0,0.3); color: white; padding: 8px; border-radius: 5px; border: 1px solid var(--border-color); }
+        .btn-update { background: var(--secondary); border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>StayEase</h2>
+        <a href="admin-dashboard.html" class="nav-link">Overview</a>
+        <a href="manage-students.html" class="nav-link">Students</a>
+        <a href="manage-rooms.html" class="nav-link">Rooms</a>
+        <a href="manage-payments.html" class="nav-link">Payments</a>
+        <a href="manage-notices.html" class="nav-link">Notices</a>
+        <a href="manage-instructions.html" class="nav-link">Instructions</a>
+        <a href="manage-complaints.html" class="nav-link active">Complaints</a>
+        <a href="../db-demo.html" class="nav-link" style="color: #00FF88;">🖥️ Show DB Demo</a>
+        <a href="#" class="nav-link" onclick="localStorage.clear(); window.location.href='admin-login.html'" style="margin-top:auto; color: #FF4444">Logout</a>
+    </div>
+    <div class="main">
+        <h1 style="font-family: 'Montserrat'; font-weight: 800; margin-bottom: 20px;">Support Tickets & Complaints</h1>
+        <div id="complaintsList">Loading complaints...</div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if(!token) window.location.href = 'admin-login.html';
+        const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+        async function loadComplaints() {
+            try {
+                const res = await fetch('/api/admin/complaints', { headers });
+                const data = await res.json();
+                document.getElementById('complaintsList').innerHTML = data.map(c => `
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 style="color: var(--primary); font-family: 'Montserrat'; font-weight: 800;">${c.Subject}</h3>
+                                <p style="font-size: 0.9rem; color: #aaa;">From: <b>${c.StudentName}</b> (${c.Student_ID}) • ${new Date(c.Date_Filed).toLocaleString()}</p>
+                            </div>
+                            <span class="status-badge status-${c.Status.toLowerCase().replace(' ', '-')}">${c.Status}</span>
+                        </div>
+                        <p>${c.Description}</p>
+                        
+                        <textarea class="remark-area" id="remark-${c.Complaint_ID}" placeholder="Enter admin response or internal notes...">${c.Admin_Remark || ''}</textarea>
+                        
+                        <div class="actions">
+                            <select id="status-${c.Complaint_ID}">
+                                <option value="Open" ${c.Status==='Open'?'selected':''}>Open</option>
+                                <option value="In Progress" ${c.Status==='In Progress'?'selected':''}>In Progress</option>
+                                <option value="Resolved" ${c.Status==='Resolved'?'selected':''}>Resolved</option>
+                            </select>
+                            <button class="btn-update" onclick="updateComplaint(${c.Complaint_ID})">Update Status & Remark</button>
+                        </div>
+                    </div>
+                `).join('') || '<p style="color:gray;">No complaints filed yet.</p>';
+            } catch(e) { console.error(e); }
+        }
+
+        async function updateComplaint(id) {
+            const status = document.getElementById(`status-${id}`).value;
+            const remark = document.getElementById(`remark-${id}`).value;
+            
+            const res = await fetch(`/api/admin/complaints/${id}`, {
+                method: 'PUT', headers,
+                body: JSON.stringify({ status, remark })
+            });
+            if(res.ok) {
+                alert('Complaint updated successfully');
+                loadComplaints();
+            }
+        }
+
+        loadComplaints();
+    </script>
+</body>
+</html>

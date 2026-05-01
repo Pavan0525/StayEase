@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Notices - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #FF4444; --glass-bg: rgba(255, 255, 255, 0.05); }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: white; display: flex; height: 100vh; overflow: hidden; margin:0;}
+        .sidebar { width: 260px; background: var(--glass-bg); padding: 20px; border-right: 1px solid rgba(255,255,255,0.1); display:flex; flex-direction:column; }
+        .sidebar h2 { color: var(--primary); font-family: 'Montserrat'; font-weight: 800; margin-bottom: 30px; text-align: center; }
+        .nav-link { display: block; padding: 12px; color: #ccc; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,68,68,0.1); color: var(--primary); }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        .form-container { background: var(--glass-bg); padding: 20px; border-radius: 12px; margin-bottom: 30px; }
+        input, textarea { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; background: var(--primary); color: white; font-weight: bold; cursor: pointer; }
+        .notice-card { background: var(--glass-bg); padding: 20px; border-radius: 12px; margin-bottom: 15px; position: relative; border: 1px solid rgba(255,255,255,0.1); }
+        .notice-card h3 { color: var(--primary); margin-bottom: 5px; }
+        .notice-card p { color: #ccc; }
+        .notice-card .date { font-size: 0.8rem; color: #666; margin-top: 10px; }
+        .btn-delete { position: absolute; top: 20px; right: 20px; background: rgba(255,68,68,0.2); color: #FF4444; border: 1px solid #FF4444; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>StayEase</h2>
+        <a href="admin-dashboard.html" class="nav-link">Overview</a>
+        <a href="manage-students.html" class="nav-link">Students</a>
+        <a href="manage-rooms.html" class="nav-link">Rooms</a>
+        <a href="manage-payments.html" class="nav-link">Payments</a>
+        <a href="manage-notices.html" class="nav-link active">Notices</a>
+        <a href="manage-instructions.html" class="nav-link">Instructions</a>
+        <a href="manage-complaints.html" class="nav-link">Complaints</a>
+        <a href="../db-demo.html" class="nav-link" style="color: #00FF88;">🖥️ Show DB Demo</a>
+        <a href="#" class="nav-link" onclick="localStorage.clear(); window.location.href='admin-login.html'" style="margin-top:auto; color: #FF4444">Logout</a>
+    </div>
+    <div class="main">
+        <h1 style="font-family: 'Montserrat'; font-weight: 800; margin-bottom: 20px;">Notice Board Management</h1>
+        
+        <div class="form-container">
+            <h3 style="font-family: 'Montserrat'; font-weight: 800;">Post New Notice</h3>
+            <input type="text" id="noticeTitle" placeholder="Notice Title">
+            <textarea id="noticeContent" placeholder="Enter notice details..." rows="4"></textarea>
+            <button class="btn" onclick="postNotice()">Post Notice</button>
+        </div>
+
+        <h3>Active Notices</h3>
+        <div id="noticeList">Loading...</div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if(!token) window.location.href = 'admin-login.html';
+        const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+        async function loadNotices() {
+            const res = await fetch('/api/admin/notices', { headers });
+            const data = await res.json();
+            document.getElementById('noticeList').innerHTML = data.map(n => `
+                <div class="notice-card">
+                    <h3>${n.Title}</h3>
+                    <p>${n.Content}</p>
+                    <div class="date">Posted on: ${new Date(n.Date_Posted).toLocaleString()}</div>
+                    <button class="btn-delete" onclick="deleteNotice(${n.Notice_ID})">Delete</button>
+                </div>
+            `).join('') || '<p style="color:gray;">No active notices.</p>';
+        }
+
+        async function postNotice() {
+            const title = document.getElementById('noticeTitle').value;
+            const content = document.getElementById('noticeContent').value;
+            if(!title || !content) return alert('Please fill all fields');
+
+            const res = await fetch('/api/admin/notices', {
+                method: 'POST', headers,
+                body: JSON.stringify({ title, content })
+            });
+            if(res.ok) {
+                document.getElementById('noticeTitle').value = '';
+                document.getElementById('noticeContent').value = '';
+                loadNotices();
+            }
+        }
+
+        async function deleteNotice(id) {
+            if(!confirm('Delete this notice?')) return;
+            const res = await fetch(`/api/admin/notices/${id}`, { method: 'DELETE', headers });
+            if(res.ok) loadNotices();
+        }
+
+        loadNotices();
+    </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+[
+  {
+    "Room_ID": 1,
+    "Room_No": "A101",
+    "Capacity": 4,
+    "Status": "occupied",
+    "Hostel_Name": "A Block"
+  },
+  {
+    "Room_ID": 2,
+    "Room_No": "A102",
+    "Capacity": 4,
+    "Status": "Available",
+    "Hostel_Name": "A Block"
+  },
+  {
+    "Room_ID": 3,
+    "Room_No": "A201",
+    "Capacity": 4,
+    "Status": "Occupied",
+    "Hostel_Name": "A Block"
+  },
+  {
+    "Room_ID": 4,
+    "Room_No": "B101",
+    "Capacity": 3,
+    "Status": "Occupied",
+    "Hostel_Name": "B Block"
+  },
+  {
+    "Room_ID": 5,
+    "Room_No": "B102",
+    "Capacity": 3,
+    "Status": "Available",
+    "Hostel_Name": "B Block"
+  },
+  {
+    "Room_ID": 6,
+    "Room_No": "B101",
+    "Capacity": 3,
+    "Status": "Available",
+    "Hostel_Name": "B Block"
+  },
+  {
+    "Room_ID": 7,
+    "Room_No": "B102",
+    "Capacity": 3,
+    "Status": "Available",
+    "Hostel_Name": "B Block"
+  },
+  {
+    "Room_ID": 8,
+    "Room_No": "B201",
+    "Capacity": 3,
+    "Status": "Available",
+    "Hostel_Name": "B Block"
+  },
+  {
+    "Room_ID": 9,
+    "Room_No": "B202",
+    "Capacity": 3,
+    "Status": "Available",
+    "Hostel_Name": "B Block"
+  },
+  {
+    "Room_ID": 10,
+    "Room_No": "B301",
+    "Capacity": 3,
+    "Status": "Available",
+    "Hostel_Name": "B Block"
+  }
+]

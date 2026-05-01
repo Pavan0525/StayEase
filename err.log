@@ -1,0 +1,11 @@
+Error
+    at Object.createConnectionPromise [as createConnection] (C:\Users\pavan\.gemini\antigravity\scratch\HMS_Website\node_modules\mysql2\promise.js:19:31)
+    at initDatabase (C:\Users\pavan\.gemini\antigravity\scratch\HMS_Website\server.js:20:33)
+    at Object.<anonymous> (C:\Users\pavan\.gemini\antigravity\scratch\HMS_Website\server.js:199:1)
+    at Module._compile (node:internal/modules/cjs/loader:1761:14)
+    at Object..js (node:internal/modules/cjs/loader:1893:10)
+    at Module.load (node:internal/modules/cjs/loader:1481:32)
+    at Module._load (node:internal/modules/cjs/loader:1300:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)

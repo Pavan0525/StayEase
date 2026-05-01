@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Instructions - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #FF4444; --glass-bg: rgba(255, 255, 255, 0.05); }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: white; display: flex; height: 100vh; overflow: hidden; margin:0;}
+        .sidebar { width: 260px; background: var(--glass-bg); padding: 20px; border-right: 1px solid rgba(255,255,255,0.1); display:flex; flex-direction:column; }
+        .sidebar h2 { color: var(--primary); font-family: 'Montserrat'; font-weight: 800; margin-bottom: 30px; text-align: center; }
+        .nav-link { display: block; padding: 12px; color: #ccc; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,68,68,0.1); color: var(--primary); }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        .form-container { background: var(--glass-bg); padding: 30px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        textarea { width: 100%; padding: 15px; margin: 20px 0; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3); color: white; font-family: inherit; font-size: 1rem; min-height: 300px; }
+        .btn { padding: 12px 30px; border: none; border-radius: 8px; background: var(--primary); color: white; font-weight: bold; cursor: pointer; display: block; width: fit-content; }
+        .last-updated { font-size: 0.9rem; color: gray; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>StayEase</h2>
+        <a href="admin-dashboard.html" class="nav-link">Overview</a>
+        <a href="manage-students.html" class="nav-link">Students</a>
+        <a href="manage-rooms.html" class="nav-link">Rooms</a>
+        <a href="manage-payments.html" class="nav-link">Payments</a>
+        <a href="manage-notices.html" class="nav-link">Notices</a>
+        <a href="manage-instructions.html" class="nav-link active">Instructions</a>
+        <a href="manage-complaints.html" class="nav-link">Complaints</a>
+        <a href="../db-demo.html" class="nav-link" style="color: #00FF88;">🖥️ Show DB Demo</a>
+        <a href="#" class="nav-link" onclick="localStorage.clear(); window.location.href='admin-login.html'" style="margin-top:auto; color: #FF4444">Logout</a>
+    </div>
+    <div class="main">
+        <h1 style="font-family: 'Montserrat'; font-weight: 800; margin-bottom: 20px;">Student Guidelines & Instructions</h1>
+        <p style="color:gray; margin-bottom: 30px;">This content will be displayed on the student dashboard under the Instructions tab.</p>
+        
+        <div class="form-container">
+            <h3 style="font-family: 'Montserrat'; font-weight: 800;">Update Instructions</h3>
+            <textarea id="instructionContent" placeholder="Enter instructions for students..."></textarea>
+            <button class="btn" onclick="updateInstructions()">Update Instructions</button>
+            <div id="lastUpdated" class="last-updated"></div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if(!token) window.location.href = 'admin-login.html';
+        const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+        async function loadInstructions() {
+            const res = await fetch('/api/admin/instructions', { headers });
+            const data = await res.json();
+            document.getElementById('instructionContent').value = data.Content || '';
+            if(data.Date_Updated) {
+                document.getElementById('lastUpdated').innerText = 'Last updated: ' + new Date(data.Date_Updated).toLocaleString();
+            }
+        }
+
+        async function updateInstructions() {
+            const content = document.getElementById('instructionContent').value;
+            const res = await fetch('/api/admin/instructions', {
+                method: 'POST', headers,
+                body: JSON.stringify({ content })
+            });
+            if(res.ok) {
+                alert('Instructions updated successfully');
+                loadInstructions();
+            }
+        }
+
+        loadInstructions();
+    </script>
+</body>
+</html>

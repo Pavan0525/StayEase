@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Login - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0A0F1E;
+            --primary: #00D4FF;
+            --secondary: #7B2FBE;
+            --neon-glow: 0 0 30px rgba(0, 212, 255, 0.4);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+
+        .login-card:hover {
+            box-shadow: var(--neon-glow);
+        }
+
+        .login-card h2 {
+            font-family: 'Montserrat';
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .error {
+            color: #FF4444;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="particles-js"></div>
+    <div class="login-card" id="loginCard">
+        <h2>Student Login</h2>
+        <div class="error" id="errorMsg"></div>
+        <form id="loginForm">
+            <input type="text" id="studentId" placeholder="Student ID (e.g. S001)" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit" class="btn" id="loginBtn">Login</button>
+        </form>
+        <div class="links">
+            <a href="register.html">Don't have account? Register here</a><br><br>
+            <a href="index.html" style="font-size: 0.8rem; color: gray;">← Home</a>
+        </div>
+    </div>
+    <script>
+        particlesJS('particles-js', { particles: { number: { value: 60 }, color: { value: ['#00D4FF', '#7B2FBE'] }, shape: { type: 'circle' }, opacity: { value: 0.5 }, size: { value: 3 }, move: { enable: true, speed: 1, direction: 'top' } } });
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const sid = document.getElementById('studentId').value;
+            const pwd = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+            btn.innerText = 'Authenticating...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/auth/student-login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ studentId: sid, password: pwd })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('studentName', data.student.Name);
+                    window.location.href = 'dashboard.html';
+                } else {
+                    showError(data.message || 'Login failed');
+                    btn.innerText = 'Login'; btn.disabled = false;
+                }
+            } catch (e) {
+                showError('Cannot connect to server. Make sure XAMPP is running.');
+                btn.innerText = 'Login'; btn.disabled = false;
+            }
+        });
+        function showError(msg) {
+            const err = document.getElementById('errorMsg');
+            err.innerText = msg; err.style.display = 'block';
+            const card = document.getElementById('loginCard');
+            card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+        }
+    </script>
+</body>
+
+</html>

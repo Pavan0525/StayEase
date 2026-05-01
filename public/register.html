@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Registration - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #00D4FF; --secondary: #7B2FBE; --neon-glow: 0 0 30px rgba(0, 212, 255, 0.4); }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg-dark); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;}
+        #particles-js { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; }
+        .register-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); padding: 40px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); width: 450px; text-align: center; box-shadow: 0 4px 30px rgba(0,0,0,0.1); transition: 0.3s; z-index: 1;}
+        .register-card:hover { box-shadow: var(--neon-glow); }
+        .register-card h2 { font-family: 'Montserrat'; font-weight: 800; margin-bottom: 20px; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; }
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        .full-width { grid-column: span 2; }
+        input, select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: white; box-sizing: border-box; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 10px rgba(0,212,255,0.3); }
+        option { background: var(--bg-dark); }
+        .inline-err { color: #FF4444; font-size: 0.75rem; min-height: 14px; margin-top: -3px; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; margin-bottom: 15px;}
+        .btn:hover { box-shadow: 0 0 20px rgba(0,212,255,0.4); transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+        .links a { color: var(--primary); text-decoration: none; font-size: 0.9rem; }
+        
+        .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2; stroke-miterlimit: 10; stroke: #00FF88; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+        .checkmark { width: 80px; height: 80px; border-radius: 50%; display: block; stroke-width: 2; stroke: white; stroke-miterlimit: 10; margin: 10% auto; box-shadow: inset 0px 0px 0px #00FF88; animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both; }
+        .checkmark__check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards; }
+        @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+        @keyframes scale { 0%, 100% { transform: none; } 50% { transform: scale3d(1.1, 1.1, 1); } }
+        @keyframes fill { 100% { box-shadow: inset 0px 0px 0px 50px #00FF88; } }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <div class="register-card" id="formContainer">
+        <h2>Student Registration</h2>
+        <div id="globalError" style="display:none; color:#FF4444; font-size:0.9rem; margin-bottom:10px;"></div>
+        <form id="regForm">
+            <div class="form-grid">
+                <div class="input-group full-width">
+                    <input type="text" id="studentId" placeholder="Student ID (S00X)">
+                    <span class="inline-err" id="err-studentId"></span>
+                </div>
+                <div class="input-group full-width">
+                    <input type="text" id="name" placeholder="Full Name">
+                    <span class="inline-err" id="err-name"></span>
+                </div>
+                <div class="input-group">
+                    <input type="date" id="dob">
+                    <span class="inline-err" id="err-dob"></span>
+                </div>
+                <div class="input-group">
+                    <select id="gender">
+                        <option value="" disabled selected>Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                    <span class="inline-err" id="err-gender"></span>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="year" placeholder="Year of Study (1-4)" min="1" max="4">
+                    <span class="inline-err" id="err-year"></span>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="phone" placeholder="Phone Number (10 digits)">
+                    <span class="inline-err" id="err-phone"></span>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="fatherName" placeholder="Father's Name">
+                    <span class="inline-err" id="err-fatherName"></span>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="fatherPhone" placeholder="Father's Phone Number">
+                    <span class="inline-err" id="err-fatherPhone"></span>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="motherName" placeholder="Mother's Name">
+                    <span class="inline-err" id="err-motherName"></span>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="motherPhone" placeholder="Mother's Phone Number">
+                    <span class="inline-err" id="err-motherPhone"></span>
+                </div>
+                <div class="input-group full-width">
+                    <input type="password" id="password" placeholder="Password (Min 6 chars)">
+                    <span class="inline-err" id="err-password"></span>
+                </div>
+                <div class="input-group full-width">
+                    <input type="password" id="confirmPassword" placeholder="Confirm Password">
+                    <span class="inline-err" id="err-confirmPassword"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn" id="submitBtn">Register</button>
+        </form>
+        <div class="links">
+            <a href="login.html">Already have an account? Login</a>
+        </div>
+    </div>
+
+    <div class="register-card" id="successContainer" style="display:none; background: rgba(0, 255, 136, 0.05); border-color: rgba(0,255,136,0.2);">
+        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+            <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+            <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+        </svg>
+        <h2 style="-webkit-text-fill-color: #00FF88; background: none; color:#00FF88;">Account Created Successfully! ✅</h2>
+        <p style="font-size:1.1rem; margin-top:20px;">Welcome to StayEase, <span id="succName" style="color:var(--primary); font-weight:bold;"></span>!</p>
+        <p style="margin-top:10px; color: #ccc;">Your Student ID: <span id="succId" style="color:white; font-weight:bold;"></span></p>
+        <p style="margin-top:20px; font-size:0.9rem;">You can now login with your credentials.</p>
+        <button class="btn" onclick="window.location.href='login.html'" style="margin-top:20px;">Go to Login →</button>
+        <p id="countdown" style="font-size:0.8rem; color:gray; margin-top:10px;"></p>
+    </div>
+
+    <script>
+        particlesJS('particles-js', { particles: { number: { value: 60 }, color: { value: ['#00D4FF', '#7B2FBE'] }, shape: { type: 'circle' }, opacity: { value: 0.5 }, size: { value: 3 }, move: { enable: true, speed: 1, direction: 'top' } } });
+        
+        function clearErrors() {
+            document.querySelectorAll('.inline-err').forEach(el => el.innerText = '');
+            document.getElementById('globalError').style.display = 'none';
+        }
+
+        document.getElementById('regForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearErrors();
+            
+            const data = {
+                Student_ID: document.getElementById('studentId').value.trim(),
+                Name: document.getElementById('name').value.trim(),
+                DOB: document.getElementById('dob').value,
+                Gender: document.getElementById('gender').value,
+                Year: document.getElementById('year').value,
+                Phone: document.getElementById('phone').value.trim(),
+                Father_Name: document.getElementById('fatherName').value.trim(),
+                Father_Phone: document.getElementById('fatherPhone').value.trim(),
+                Mother_Name: document.getElementById('motherName').value.trim(),
+                Mother_Phone: document.getElementById('motherPhone').value.trim(),
+                Password: document.getElementById('password').value,
+                ConfirmPassword: document.getElementById('confirmPassword').value
+            };
+
+            let hasError = false;
+            if(!data.Student_ID) { document.getElementById('err-studentId').innerText = 'Required'; hasError = true; }
+            if(!data.Name) { document.getElementById('err-name').innerText = 'Required'; hasError = true; }
+            if(!data.DOB) { document.getElementById('err-dob').innerText = 'Required'; hasError = true; }
+            if(!data.Gender) { document.getElementById('err-gender').innerText = 'Required'; hasError = true; }
+            if(!data.Year) { document.getElementById('err-year').innerText = 'Required'; hasError = true; }
+            if(!data.Phone) { 
+                document.getElementById('err-phone').innerText = 'Required'; hasError = true; 
+            } else if (!/^[0-9]{10}$/.test(data.Phone)) {
+                document.getElementById('err-phone').innerText = 'Phone number must be 10 digits'; hasError = true; 
+            }
+            if(!data.Father_Name) { document.getElementById('err-fatherName').innerText = 'Required'; hasError = true; }
+            if(!data.Father_Phone) { 
+                document.getElementById('err-fatherPhone').innerText = 'Required'; hasError = true; 
+            } else if (!/^[0-9]{10}$/.test(data.Father_Phone)) {
+                document.getElementById('err-fatherPhone').innerText = 'Phone number must be 10 digits'; hasError = true; 
+            }
+            if(!data.Mother_Name) { document.getElementById('err-motherName').innerText = 'Required'; hasError = true; }
+            if(!data.Mother_Phone) { 
+                document.getElementById('err-motherPhone').innerText = 'Required'; hasError = true; 
+            } else if (!/^[0-9]{10}$/.test(data.Mother_Phone)) {
+                document.getElementById('err-motherPhone').innerText = 'Phone number must be 10 digits'; hasError = true; 
+            }
+            if(!data.Password) { 
+                document.getElementById('err-password').innerText = 'Required'; hasError = true; 
+            } else if (data.Password.length < 6) {
+                document.getElementById('err-password').innerText = 'Password must be at least 6 characters'; hasError = true; 
+            }
+            if(!data.ConfirmPassword) { 
+                document.getElementById('err-confirmPassword').innerText = 'Required'; hasError = true; 
+            } else if(data.Password !== data.ConfirmPassword) {
+                document.getElementById('err-confirmPassword').innerText = 'Passwords do not match'; hasError = true; 
+            }
+
+            if(hasError) return;
+
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = 'Creating Account...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/auth/student-register', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                
+                if(res.ok) {
+                    document.getElementById('formContainer').style.display = 'none';
+                    document.getElementById('successContainer').style.display = 'block';
+                    document.getElementById('succName').innerText = data.Name;
+                    document.getElementById('succId').innerText = data.Student_ID;
+                    
+                    let secs = 5;
+                    const cd = document.getElementById('countdown');
+                    cd.innerText = `Redirecting in ${secs}...`;
+                    const intv = setInterval(() => {
+                        secs--;
+                        cd.innerText = `Redirecting in ${secs}...`;
+                        if(secs <= 0) { clearInterval(intv); window.location.href = 'login.html'; }
+                    }, 1000);
+                } else {
+                    document.getElementById('globalError').innerText = result.message || 'Error occurred';
+                    document.getElementById('globalError').style.display = 'block';
+                    btn.innerText = 'Register';
+                    btn.disabled = false;
+                }
+            } catch(e) { 
+                document.getElementById('globalError').innerText = 'Cannot connect to server. Make sure XAMPP is running.';
+                document.getElementById('globalError').style.display = 'block';
+                btn.innerText = 'Register';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Rooms - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #FF4444; --glass-bg: rgba(255, 255, 255, 0.05); }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-dark); color: white; display: flex; height: 100vh; overflow: hidden; margin:0;}
+        .sidebar { width: 260px; background: var(--glass-bg); padding: 20px; border-right: 1px solid rgba(255,255,255,0.1); display:flex; flex-direction:column; }
+        .sidebar h2 { color: var(--primary); font-family: 'Montserrat'; font-weight: 800; margin-bottom: 30px; text-align: center; }
+        .nav-link { display: block; padding: 12px; color: #ccc; text-decoration: none; border-radius: 8px; margin-bottom: 5px; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,68,68,0.1); color: var(--primary); }
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--glass-bg); border-radius: 10px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { background: rgba(255,255,255,0.05); color: var(--primary); }
+        .btn-delete { padding: 5px 10px; border: none; border-radius: 5px; cursor: pointer; background: var(--primary); font-weight: bold; color: white; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>StayEase</h2>
+        <a href="admin-dashboard.html" class="nav-link">Overview</a>
+        <a href="manage-students.html" class="nav-link">Students</a>
+        <a href="manage-rooms.html" class="nav-link active">Rooms</a>
+        <a href="manage-payments.html" class="nav-link">Payments</a>
+        <a href="manage-notices.html" class="nav-link">Notices</a>
+        <a href="manage-instructions.html" class="nav-link">Instructions</a>
+        <a href="manage-complaints.html" class="nav-link">Complaints</a>
+        <a href="../db-demo.html" class="nav-link" style="color: #00FF88;">🖥️ Show DB Demo</a>
+        <a href="#" class="nav-link" onclick="localStorage.clear(); window.location.href='admin-login.html'" style="margin-top:auto; color: #FF4444">Logout</a>
+    </div>
+    <div class="main">
+        <h1 style="font-family: 'Montserrat'; font-weight: 800; margin-bottom: 10px;">Hostel Rooms</h1>
+        <p style="color:gray; margin-bottom: 20px;">Displays all rooms across hostels.</p>
+        
+        <table>
+            <thead><tr><th>Hostel</th><th>Room No</th><th>Type</th><th>AC</th><th>Beds</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="roomTable"><tr><td colspan="7">Loading...</td></tr></tbody>
+        </table>
+    </div>
+    <script>
+        const token = localStorage.getItem('adminToken');
+        if(!token) window.location.href = 'admin-login.html';
+
+        async function loadUI() {
+            const res = await fetch('/api/admin/demo-query', {
+                method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ queryType: 'rooms' })
+            });
+            const { data } = await res.json();
+            document.getElementById('roomTable').innerHTML = data.map(r => 
+                `<tr>
+                    <td>${r.Hostel_Name || 'N/A'}</td>
+                    <td>${r.Room_No}</td>
+                    <td>${r.Room_Type || 'Standard'}</td>
+                    <td>${r.Has_AC ? '✅ Yes' : '❌ No'}</td>
+                    <td>${r.Capacity}</td>
+                    <td style="color:${r.Status==='Available'?'#00FF88':'#FF4444'}; text-transform: capitalize;">${r.Status}</td>
+                    <td><button class="btn-delete" onclick="deleteRoom('${r.Room_ID}')">Delete</button></td>
+                </tr>`
+            ).join('') || '<tr><td colspan="7" style="text-align:center;color:gray;">No valid rooms found</td></tr>';
+        }
+        
+        async function deleteRoom(rid) {
+            if(!confirm('Are you sure you want to delete this room and all associated allocations?')) return;
+            const res = await fetch(`/api/admin/room/${rid}`, {
+                method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if(res.ok) {
+                alert('Room deleted successfully');
+                loadUI();
+            } else { alert('Error deleting room'); }
+        }
+
+        loadUI();
+    </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Room Booking - StayEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-dark: #0A0F1E; --primary: #00D4FF; --secondary: #7B2FBE; --glass-bg: rgba(255, 255, 255, 0.05); --glass-border: rgba(255, 255, 255, 0.1); --neon-glow: 0 0 20px rgba(0, 212, 255, 0.3); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-dark); color: white; padding: 40px 5%; }
+        .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+        .btn-back { color: var(--primary); text-decoration: none; font-weight: bold; }
+        
+        .progress-bar { display: flex; gap: 10px; margin-bottom: 40px; }
+        .step-dot { flex: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; transition: 0.3s; }
+        .step-dot.active { background: var(--primary); box-shadow: var(--neon-glow); }
+        
+        h1, h2, h3, h4, h5, h6 { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: translateY(0);} }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 25px; border-radius: 12px; cursor: pointer; transition: 0.3s; }
+        .card:hover { border-color: var(--primary); box-shadow: var(--neon-glow); }
+        .card.selected { border-color: var(--primary); background: rgba(0,212,255,0.1); box-shadow: var(--neon-glow); }
+        
+        .controls { display: flex; justify-content: space-between; margin-top: 40px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; font-weight: bold; cursor: pointer; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Room Booking Wizard</h1>
+        <a href="dashboard.html" class="btn-back">← Dashboard</a>
+    </div>
+
+    <div class="progress-bar">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+        <div class="step-dot" id="dot4"></div>
+    </div>
+
+    <!-- Step 1: Hostel -->
+    <div class="step-container active" id="step1">
+        <h2>Select Hostel</h2>
+        <p style="color: gray; margin-bottom: 20px;">Choose a hostel block</p>
+        <div class="grid" id="hostelGrid">Loading...</div>
+    </div>
+
+    <!-- Step 2: Room -->
+    <div class="step-container" id="step2">
+        <h2>Select Room</h2>
+        <div class="grid" id="roomGrid"></div>
+    </div>
+
+    <!-- Step 3: Mess -->
+    <div class="step-container" id="step3">
+        <h2>Select Mess (Optional)</h2>
+        <div class="grid" id="messGrid"></div>
+    </div>
+
+    <!-- Step 4: Confirm -->
+    <div class="step-container" id="step4">
+        <h2>Confirm Booking</h2>
+        <div class="card" style="margin-top: 20px;" id="summaryCard">
+            <!-- Filled via JS -->
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="prevBtn" style="background: rgba(255,255,255,0.1); display: none;">Previous</button>
+        <button class="btn" id="nextBtn" disabled>Next Step</button>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if(!token) window.location.href = 'login.html';
+        const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+        let currentStep = 1;
+        let selections = { hostelId: null, roomId: null, messId: null };
+
+        async function loadHostels() {
+            const res = await fetch('/api/booking/hostels', { headers });
+            const hostels = await res.json();
+            document.getElementById('hostelGrid').innerHTML = hostels.map(h => 
+                `<div class="card" onclick="selectHostel(${h.Hostel_ID}, this)">
+                    <h3>${h.Hostel_Name} (${h.Blocks} Block)</h3>
+                </div>`
+            ).join('');
+        }
+
+        async function loadRooms() {
+            const res = await fetch(`/api/booking/rooms/${selections.hostelId}`, { headers });
+            const rooms = await res.json();
+            
+            // Filter rooms that have at least one bed actually available
+            const availableRooms = rooms.filter(r => (r.Capacity - r.current_occupancy) > 0);
+            
+            document.getElementById('roomGrid').innerHTML = availableRooms.length > 0 ? availableRooms.map(r => {
+                const bedsLeft = r.Capacity - r.current_occupancy;
+                return `
+                <div class="card" onclick="selectRoom(${r.Room_ID}, this)">
+                    <h3>Room ${r.Room_No}</h3>
+                    <p style="color: #ccc; margin: 10px 0;">${r.Room_Type} (${r.Has_AC ? 'AC' : 'Non-AC'})</p>
+                    <p style="color:#00FF88; font-weight:bold;">${bedsLeft} Bed${bedsLeft > 1 ? 's' : ''} Available</p>
+                </div>`;
+            }).join('') : '<p style="color:gray;">No available beds in this hostel.</p>';
+        }
+
+        async function loadMess() {
+            const res = await fetch('/api/booking/mess', { headers });
+            const mess = await res.json();
+            document.getElementById('messGrid').innerHTML = mess.map(m => 
+                `<div class="card" onclick="selectMess(${m.Mess_ID}, this)">
+                    <h3>${m.Type} Mess</h3>
+                    <p>₹${m.Monthly_Fee} / month</p>
+                </div>`
+            ).join('') + `<div class="card" onclick="selectMess(null, this)"><h3>Skip Mess</h3></div>`;
+        }
+
+        function selectHostel(id, el) { 
+            selections.hostelId = id; 
+            document.querySelectorAll('#step1 .card').forEach(c=>c.classList.remove('selected')); 
+            el.classList.add('selected'); 
+            document.getElementById('nextBtn').disabled = false; 
+        }
+        function selectRoom(id, el) { 
+            selections.roomId = id; 
+            document.querySelectorAll('#step2 .card').forEach(c=>c.classList.remove('selected')); el.classList.add('selected'); document.getElementById('nextBtn').disabled = false; 
+        }
+        function selectMess(id, el) { 
+            selections.messId = id; 
+            document.querySelectorAll('#step3 .card').forEach(c=>c.classList.remove('selected')); el.classList.add('selected'); document.getElementById('nextBtn').disabled = false; 
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', async () => {
+            if(currentStep === 4) {
+                // Submit target
+                document.getElementById('nextBtn').innerText = 'Submitting...';
+                const res = await fetch('/api/booking/request', { method: 'POST', headers, body: JSON.stringify(selections) });
+                if(res.ok) {
+                    alert('Booking Request Submitted Successfully!');
+                    window.location.href = 'dashboard.html';
+                } else {
+                    const data = await res.json();
+                    alert(data.message || 'Error executing booking');
+                    document.getElementById('nextBtn').innerText = 'Confirm Booking';
+                }
+                return;
+            }
+
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            currentStep++;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.getElementById(`dot${currentStep}`).classList.add('active');
+            
+            document.getElementById('prevBtn').style.display = 'block';
+            document.getElementById('nextBtn').disabled = true;
+
+            if(currentStep === 2) loadRooms();
+            if(currentStep === 3) loadMess();
+            if(currentStep === 4) {
+                document.getElementById('nextBtn').disabled = false;
+                document.getElementById('nextBtn').innerText = 'Confirm Booking';
+                document.getElementById('summaryCard').innerHTML = `
+                    <h3>Ready to submit!</h3>
+                    <p style="margin-top:10px; color:gray;">Your request will be sent to the admin for approval.</p>
+                `;
+            }
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.getElementById(`dot${currentStep}`).classList.remove('active');
+            currentStep--;
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('nextBtn').innerText = 'Next Step';
+            if(currentStep === 1) document.getElementById('prevBtn').style.display = 'none';
+        });
+
+        loadHostels();
+    </script>
+</body>
+</html>
